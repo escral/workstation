@@ -7,7 +7,7 @@ workstation. Not a distro — a layer on top of Arch.
 
 | Area | Choice | Why |
 |---|---|---|
-| Base | Arch Linux (`archinstall`, then `boot.sh`) | Rolling, AUR has Hyprland/Quickshell, fast iteration |
+| Base | Arch Linux (`archinstall`, then `boot.sh`) | Rolling, official repos have Hyprland/Quickshell, fast iteration |
 | Compositor | Hyprland | Biggest ecosystem; Quickshell works with it |
 | Terminal | Ghostty: background service + D-Bus ≈130ms; splits/tabs are Hyprland windows/groups. Super+Enter opens where the focused app works (Ghostty: self-split; JetBrains IDEs and Zed: the project root; others: deepest interactive child's cwd) | One navigation system (Super+hjkl) for everything; context-aware terminal |
 | Shell UI | Quickshell | Bar, launcher, notifications, OSD, help overlay — replaces dunst/rofi/i3status |
@@ -19,6 +19,7 @@ workstation. Not a distro — a layer on top of Arch.
 | Firewall | ufw: deny incoming, allow outgoing | Simple; note Docker bypasses ufw — bind to 127.0.0.1 |
 | Install | Plain bash + `ws` CLI. No Ansible, no mise | Most Ansible tasks were `shell:` anyway; less to learn, fewer deps |
 | Packages | Per-module `packages` / `aur` lists, `pacman --needed` / `paru` | Declarative enough, readable |
+| AUR trust | As few AUR packages as possible. Upgrades only after the PKGBUILD diff is reviewed and the release is 3 days old (paru `MinimumReleaseAge`); paru's own bootstrap and git-cloned plugins pinned to reviewed commits | AUR packages get taken over (June 2026: 1,500+ rewritten to steal credentials). 3 days, not a week: Chrome and Claude publish every few days and paru builds only the latest |
 | Baseline | `base` = only what the layer needs to operate (git, stow, curl, base-devel, `ws` on PATH). Every feature — even network/audio — is a module | Simple parts and their advanced config live together in one module |
 | Dotfiles | GNU Stow, `--no-folding`, symlinks into this repo | Live editing, Quickshell hot reload |
 | Runtimes | fnm (Node), official installer (Bun), pacman (PHP) | Each tool's native way |
@@ -87,7 +88,7 @@ AI_TIER=gpu
 | login | greetd + cage running the Quickshell login screen → uwsm Hyprland | all |
 | fonts | FiraCode Nerd, Noto, emoji | all |
 | zsh | zsh, oh-my-zsh without plugins, autosuggestions, starship; chsh | all |
-| nvim | Neovim as `$EDITOR` and `vim`: ordinary-editor keys (Ctrl+S/Z/C/X, Shift+arrows, Tab indent), Tokyo Night from the theme, treesitter (Vue, TS, CSS, HTML, PHP, XML, JSON, YAML...), language servers from pacman (TS + Vue, CSS, HTML, JSON, YAML, PHP via intelephense, bash, Lua) with built-in completion, fzf-lua on Ctrl+P. Plugins by `vim.pack`, pinned in the repo's lock file. `common.vim` is shared with IdeaVim | all |
+| nvim | Neovim as `$EDITOR` and `vim`: ordinary-editor keys (Ctrl+S/Z/C/X, Shift+arrows, Tab indent), Tokyo Night from the theme, treesitter (Vue, TS, CSS, HTML, PHP, XML, JSON, YAML...), language servers from pacman (TS + Vue, CSS, HTML, JSON, YAML, bash, Lua) with built-in completion, fzf-lua on Ctrl+P. Plugins by `vim.pack`, pinned in the repo's lock file. `common.vim` is shared with IdeaVim | all |
 | hypr | Hyprland, portals, polkit agent, screenshots, xdg-user-dirs | all |
 | quickshell | Bar, shader background, lock screen + idle lock/DPMS, notification popups, volume OSD, mute/offline/load indicators, calendar popup (click the date), countdown timer (in the bar only while set, red pill when over; `timer 25` in the launcher starts from now, `timer` opens the panel for a typed start; a bare number is minutes), red attention pills for apps with unread (LauncherEntry counts, else notifications from apps with a desktop entry; script notify-send only pops up), plus a dot on their workspace (no tray), launcher (Super+Space all, Super+D apps, Super+P projects from fzf-marks, Super+Ctrl+P actions; also windows, calculator, `timer N`, web), app glyphs instead of an icon theme | all |
 | claude | Claude desktop app (AUR repack of the official .deb; opens on the AI workspace, dark by its own flag), Claude Code CLI (native installer, updates itself), `~/.claude/settings.json` in the repo | home, work, vm |

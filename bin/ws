@@ -111,8 +111,17 @@ cmd_update() {
   log "pulling $WS_ROOT"
   git -C "$WS_ROOT" pull --ff-only || warn "git pull failed, continuing with local tree"
   log "system upgrade"
-  # Interactive on purpose: replacements and conflicts need a human answer.
-  if have paru; then paru -Syu; else sudo pacman -Syu; fi
+  # Interactive on purpose: replacements, conflicts and PKGBUILD diffs need a
+  # human answer.
+  sudo pacman -Syu
+  if have paru; then
+    # One at a time: an AUR package younger than paru's MinimumReleaseAge
+    # aborts the whole transaction, and it would hold back the others.
+    local p
+    for p in $(paru -Qua -q); do
+      paru -S "$p" || warn "$p not upgraded"
+    done
+  fi
   cmd_install
 }
 

@@ -16,7 +16,7 @@ vim.lsp.config("lua_ls", {
 })
 vim.lsp.enable({
     "ts_ls", "vue_ls", "cssls", "html", "jsonls", "yamlls",
-    "intelephense", "bashls", "lua_ls",
+    "bashls", "lua_ls",
 })
 
 vim.api.nvim_create_autocmd("LspAttach", {

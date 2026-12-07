@@ -128,7 +128,7 @@ PanelWindow {
         PwObjectTracker { objects: [Pipewire.defaultAudioSink] }
 
         Row {
-            anchors { right: date.left; rightMargin: 24; top: parent.top; bottom: parent.bottom }
+            anchors { right: hourglass.visible ? hourglass.left : date.left; rightMargin: hourglass.visible ? 6 : 14; top: parent.top; bottom: parent.bottom }
             spacing: 16
 
             // Red so the eye catches them. Right click can only dismiss a
@@ -225,16 +225,81 @@ PanelWindow {
             }
         }
 
-        Label {
-            id: date
-            anchors { right: parent.right; rightMargin: 14 }
-            textFormat: Text.StyledText
-            text: `<font color="${Theme.subtext}">${Qt.formatDateTime(clock.date, "ddd dd.MM.yyyy")}</font>`
-                + `<font color="${Theme.border}">  ·  </font>`
-                + `<b>${Qt.formatDateTime(clock.date, "HH:mm")}</b>`
+        Rectangle {
+            id: hourglass
+            // Only while there is a timer: the launcher's "timer" starts one.
+            visible: Countdown.end > 0
+            readonly property bool expired: Countdown.expired
+            readonly property int overMinutes: expired ? Math.floor((Countdown.now - Countdown.end) / 60000) : 0
+            readonly property bool hovered: area.containsMouse
+            // Padded in every state, so the hover plate and the red pill
+            // never shift the row.
+            anchors { right: date.left; rightMargin: 4; verticalCenter: parent.verticalCenter }
+            width: countdown.implicitWidth + 20
+            height: 22
+            radius: height / 2
+            // Clear highlight, not "transparent": that is clear black, and
+            // the fade would pass through grey.
+            color: expired ? (hovered ? Qt.lighter(Theme.red, 1.12) : Theme.red)
+                 : Theme.alpha(Theme.highlight, hovered ? 1 : 0)
+
+            Behavior on color { ColorAnimation { duration: 150 } }
+
+            Row {
+                id: countdown
+                anchors.centerIn: parent
+                height: parent.height
+                spacing: 6
+
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "\u{F051F}"
+                    color: hourglass.expired ? Theme.bg : Theme.text
+                    font { family: Theme.font; pointSize: Theme.fontSize + 2 }
+                }
+
+                Label {
+                    textFormat: Text.StyledText
+                    text: hourglass.expired
+                        ? `<b>${Countdown.clockText(Countdown.end)}${hourglass.overMinutes > 0 ? "  +" + Countdown.hm(hourglass.overMinutes) : ""}</b>`
+                        : `${Countdown.hm(Math.ceil((Countdown.end - Countdown.now) / 60000))}`
+                            + `<font color="${Theme.muted}">  → ${Countdown.clockText(Countdown.end)}</font>`
+                    color: hourglass.expired ? Theme.bg : Theme.text
+                }
+            }
 
             MouseArea {
-                anchors { fill: parent; margins: -6 }
+                id: area
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: hourglass.expired ? Countdown.clear() : Countdown.editing = true
+            }
+        }
+
+        Rectangle {
+            id: date
+            anchors { right: parent.right; rightMargin: 4; verticalCenter: parent.verticalCenter }
+            width: dateText.implicitWidth + 20
+            height: 22
+            radius: height / 2
+            color: Theme.alpha(Theme.highlight, dateArea.containsMouse ? 1 : 0)
+
+            Behavior on color { ColorAnimation { duration: 150 } }
+
+            Label {
+                id: dateText
+                anchors.horizontalCenter: parent.horizontalCenter
+                textFormat: Text.StyledText
+                text: `<font color="${Theme.subtext}">${Qt.formatDateTime(clock.date, "ddd dd.MM.yyyy")}</font>`
+                    + `<font color="${Theme.border}">  ·  </font>`
+                    + `<b>${Qt.formatDateTime(clock.date, "HH:mm")}</b>`
+            }
+
+            MouseArea {
+                id: dateArea
+                anchors.fill: parent
+                hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onClicked: bar.dateClicked()
             }

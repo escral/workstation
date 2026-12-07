@@ -7,6 +7,7 @@ ShellRoot {
     VolumeOsd {}
     Launcher {}
     HelpOverlay {}
+    CountdownPanel {}
 
     Variants {
         model: Quickshell.screens

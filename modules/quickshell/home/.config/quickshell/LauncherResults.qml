@@ -4,8 +4,9 @@ import Quickshell.Io
 import QtQuick
 
 // What the launcher shows for a query: apps, projects, open windows, a
-// calculator, actions and the web, ranked by how well they match plus what each
-// query ended up opening before, so the same letters go straight there.
+// calculator, a timer, actions and the web, ranked by how well they match plus
+// what each query ended up opening before, so the same letters go straight
+// there.
 Scope {
     id: root
 
@@ -240,6 +241,24 @@ Scope {
             run: () => Quickshell.execDetached(["wl-copy", answer]) }];
     }
 
+    // "timer 25" starts from now; "timer" alone opens the panel, where the
+    // start can be typed.
+    function timer() {
+        const q = root.query.trim().toLowerCase();
+        if (q.length >= 3 && "timer".startsWith(q))
+            return [{ key: "timer:panel", score: 100, name: "Timer", glyph: "\u{F051F}", enter: "open",
+                sub: Countdown.end > 0 ? `Until ${Countdown.clockText(Countdown.end)}: change or stop` : "Start and duration",
+                run: () => Countdown.editing = true }];
+        const m = q.match(/^timer\s+(.+)$/);
+        const minutes = m ? Countdown.parseDuration(m[1]) : null;
+        if (minutes === null)
+            return [];
+        return [{ key: "timer", score: 200, big: true, glyph: "\u{F051F}", enter: "start",
+            name: `${Countdown.durationText(minutes)} · until ${Countdown.clockText(Countdown.now + minutes * 60000)}`,
+            sub: Countdown.running ? `Timer, in place of the one until ${Countdown.clockText(Countdown.end)}` : "Timer",
+            run: () => Countdown.set(Date.now(), minutes) }];
+    }
+
     function rank(items, q, limit) {
         return items
             .filter(r => q === "" || r.score >= 0)
@@ -265,6 +284,7 @@ Scope {
         const otherWindows = windows(q).filter(w => !covered.some(names => names.includes(w.appClass.toLowerCase())));
         const groups = [
             ["Calculator", rank(calculator(), q, 1)],
+            ["Timer", rank(timer(), q, 1)],
             ["Apps", shownApps],
             ["Projects", rank(projects(q), q, 3)],
             ["Windows", rank(otherWindows, q, 3)],
